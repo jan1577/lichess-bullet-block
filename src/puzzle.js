@@ -15,7 +15,9 @@ let links = document.getElementsByTagName('a'),
 
 /* check all href for links to puzzle variants */
 Array.from(links, elem => {
-    if (elem.getAttribute('href') == "/storm") {
+    // Signed-out users may see a two- or three-letter language prefix. Leave /api/ links intact.
+    const href = elem.getAttribute('href')?.replace(/^\/(?!api\/)[a-z]{2,3}\//, '/');
+    if (href == "/storm") {
         // get current option
         StorageService.get(['block_puzzle_storm']).then(function (result) {
             // check if puzzle is blocked
@@ -29,7 +31,7 @@ Array.from(links, elem => {
             }
         }).catch((e) => console.error(e));
     }
-    else if (elem.getAttribute('href') == "/racer") {
+    else if (href == "/racer") {
         StorageService.get(['block_puzzle_racer']).then(function (result) {
             // check puzzle racer is blocked
             if (result['block_puzzle_racer']) {
@@ -45,7 +47,7 @@ Array.from(links, elem => {
             }
         }).catch((e) => console.error(e));
     }
-    else if (elem.getAttribute('href') == "/streak") {
+    else if (href == "/streak") {
         StorageService.get(['block_puzzle_streak']).then(function (result) {
             if (result['block_puzzle_streak']) {
                 if (elem.parentElement.role == "group") {
