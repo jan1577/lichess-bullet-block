@@ -15,7 +15,9 @@ let links = document.getElementsByTagName('a'),
 
 /* check all href for links to puzzle variants */
 Array.from(links, elem => {
-    if (elem.getAttribute('href') == "/storm") {
+    // Signed-out users may see a two- or three-letter language prefix. Leave /api/ links intact.
+    const href = elem.getAttribute('href')?.replace(/^\/(?!api\/)[a-z]{2,3}\//, '/');
+    if (href == "/storm") {
         // get current option
         StorageService.get(['block_puzzle_storm']).then(function (result) {
             // check if puzzle is blocked
@@ -29,25 +31,10 @@ Array.from(links, elem => {
             }
         }).catch((e) => console.error(e));
     }
-    else if (elem.getAttribute('href') == "/racer") {
-        StorageService.get(['block_puzzle_racer']).then(function (result) {
-            // check puzzle racer is blocked
-            if (result['block_puzzle_racer']) {
-                if (elem.parentElement.role == "group") {
-                    elem.style.display = 'none';
-                } else {
-                    removeHref(elem);
-                    // remove small icon next to span on left menu bar
-                    if (elem.children[1]) {
-                        elem.children[1].remove();
-                    }
-                }
-            }
-        }).catch((e) => console.error(e));
-    }
-    else if (elem.getAttribute('href') == "/streak") {
-        StorageService.get(['block_puzzle_streak']).then(function (result) {
-            if (result['block_puzzle_streak']) {
+    else if (href === "/racer" || href === "/streak") {
+        const option = href === "/racer" ? 'block_puzzle_racer' : 'block_puzzle_streak';
+        StorageService.get([option]).then(function (result) {
+            if (result[option]) {
                 if (elem.parentElement.role == "group") {
                     elem.style.display = 'none';
                 } else {
