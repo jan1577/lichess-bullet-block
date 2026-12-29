@@ -31,25 +31,10 @@ Array.from(links, elem => {
             }
         }).catch((e) => console.error(e));
     }
-    else if (href == "/racer") {
-        StorageService.get(['block_puzzle_racer']).then(function (result) {
-            // check puzzle racer is blocked
-            if (result['block_puzzle_racer']) {
-                if (elem.parentElement.role == "group") {
-                    elem.style.display = 'none';
-                } else {
-                    removeHref(elem);
-                    // remove small icon next to span on left menu bar
-                    if (elem.children[1]) {
-                        elem.children[1].remove();
-                    }
-                }
-            }
-        }).catch((e) => console.error(e));
-    }
-    else if (href == "/streak") {
-        StorageService.get(['block_puzzle_streak']).then(function (result) {
-            if (result['block_puzzle_streak']) {
+    else if (href === "/racer" || href === "/streak") {
+        const option = href === "/racer" ? 'block_puzzle_racer' : 'block_puzzle_streak';
+        StorageService.get([option]).then(function (result) {
+            if (result[option]) {
                 if (elem.parentElement.role == "group") {
                     elem.style.display = 'none';
                 } else {
